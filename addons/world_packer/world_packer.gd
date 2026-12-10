@@ -39,6 +39,9 @@ const PREVIEW_PACK: String = "preview.pck"
 ## packed whole into worlds/<name>/FAR_TERRAIN_PACK: the game mounts it with the world
 const FAR_TERRAIN_DIR: String = "far"
 const FAR_TERRAIN_PACK: String = "far.pck"
+## The far terrain files the game mounts: a block's .res alone - a world's sources may keep the same
+## far terrain as .glb beside it, which is not the game's and is not packed
+const FAR_TERRAIN_SUFFIX: String = ".res"
 ## The world's description (a class_name is unknown to a headless run that scanned no project)
 const Description: GDScript = preload("world_description.gd")
 
@@ -122,11 +125,13 @@ static func pack_preview(dir: String, world_name: String, worlds_dir: String) ->
     return pck_path if write_pack(pck_path, files) else ""
 
 
-## The world's far terrain (FAR_TERRAIN_DIR in [param dir]) packed into [param worlds_dir]/<name>/
-## FAR_TERRAIN_PACK; returns the pack's path, "" on failure
+## The world's far terrain (FAR_TERRAIN_DIR in [param dir]: its FAR_TERRAIN_SUFFIX files alone) packed into
+## [param worlds_dir]/<name>/FAR_TERRAIN_PACK; returns the pack's path, "" on failure
 static func pack_far_terrain(dir: String, world_name: String, worlds_dir: String) -> String:
     var files: Dictionary[String, String] = {}
     for file: String in DirAccess.get_files_at(dir.path_join(FAR_TERRAIN_DIR)):
+        if not file.ends_with(FAR_TERRAIN_SUFFIX):
+            continue
         files[RESOURCES_DIR.path_join(world_name).path_join(FAR_TERRAIN_DIR).path_join(file)] = \
                 dir.path_join(FAR_TERRAIN_DIR).path_join(file)
     var pck_path: String = worlds_dir.path_join(world_name).path_join(FAR_TERRAIN_PACK)
