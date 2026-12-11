@@ -9,8 +9,8 @@ class_name WorldAssetsPacker
 ## ASSETS_RESOURCES_DIR, PACK_EXTENSION). A pack holds a directory's files under their
 ## own paths, an imported one (.import beside it) as Godot's export does: its .import and what the
 ## import made (.godot/imported/), not its source; a shader with its UID beside it (UID_EXTENSION);
-## what is no resource (a licence, a glTF's buffer) is left out. A scene's nodes of PREVIEW_GROUP are
-## this project's - what a pack's content is tuned on here (common_biomes/biomes.tscn's piece of
+## what is no resource nor a plain xml or json (a licence, a glTF's buffer) is left out. A scene's nodes
+## of PREVIEW_GROUP are this project's - what a pack's content is tuned on here (common_biomes/biomes.tscn's piece of
 ## terrain) - and are left out of the pack's copy of it, with what referred to them.
 
 ## Under the directory the packs go into, and where their files are in them
@@ -20,6 +20,8 @@ const RESOURCES_DIR: String = "res://world_assets"
 const Packer: GDScript = preload("world_packer.gd")
 const IMPORT_EXTENSION: String = "import"
 const UID_EXTENSION: String = "uid"
+## The plain files a pack takes as they are (a world asset's definitions) beside its resources
+const PLAIN_EXTENSIONS: PackedStringArray = ["xml", "json"]
 const PREVIEW_GROUP: StringName = &"world_assets_preview"
 ## Where a scene is written without its preview nodes, to be packed
 const EXPORT_DIR: String = "user://cache/world_packer"
@@ -84,7 +86,9 @@ static func _collect(dir: String, files: PackedStringArray) -> void:
     for file: String in DirAccess.get_files_at(dir):
         var path: String = dir.path_join(file)
         if not file.get_extension() == IMPORT_EXTENSION:
-            if ResourceLoader.exists(path) and not FileAccess.file_exists(path + "." + IMPORT_EXTENSION):
+            # a resource not imported, or a plain data file (a definitions' xml) the game reads as it is
+            if (ResourceLoader.exists(path) or file.get_extension() in PLAIN_EXTENSIONS) \
+                    and not FileAccess.file_exists(path + "." + IMPORT_EXTENSION):
                 files.append(path)
                 if FileAccess.file_exists(path + "." + UID_EXTENSION):
                     files.append(path + "." + UID_EXTENSION)
