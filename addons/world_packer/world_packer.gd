@@ -26,7 +26,7 @@ const DESCRIPTION_EXTENSION: String = "json"
 const BLOCKS_DIR: String = "blocks"
 const SECTORS_DIR: String = "sectors"
 ## The world's data, scenery and scenario, beside each other
-const WORLD_FILES: PackedStringArray = ["world.res", "scenery.res", "scenario.res"]
+const WORLD_FILES: PackedStringArray = ["world.res", "scenery.res", "scenario.res", "decals.res"]
 ## The world's sections beside them, a file a cell of the streaming grid
 const SECTIONS_DIR: String = "sections"
 ## The biomes' models baked for the export and the definitions beside them (biomes/definitions.xml, biomes/<biome>/<entry>.<kind>.res),
