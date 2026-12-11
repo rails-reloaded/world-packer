@@ -29,6 +29,12 @@ const SECTORS_DIR: String = "sectors"
 const WORLD_FILES: PackedStringArray = ["world.res", "scenery.res", "scenario.res"]
 ## The world's sections beside them, a file a cell of the streaming grid
 const SECTIONS_DIR: String = "sections"
+## The biomes' models baked for the export and the definitions beside them (biomes/definitions.xml, biomes/<biome>/<entry>.<kind>.res),
+## packed whole with the world's files
+const BIOMES_DIR: String = "biomes"
+## A sector's biome mask, <id>.biome.<biome>.res, packed with the sector's own files
+const SECTOR_BIOME_INFIX: String = ".biome."
+const SECTOR_BIOME_EXTENSION: String = ".res"
 ## What is drawn of a sector, its terrain and its roads, the suffixes of its id
 const SECTOR_FILES: PackedStringArray = [".drawn.res", ".terrain.res", ".roads.res"]
 ## The world's low-poly preview (the scenery importer's SIWorldPreview) beside its data, packed alone
@@ -110,6 +116,14 @@ static func pack_world(dir: String, world_name: String, worlds_dir: String) -> S
     for file: String in sections:
         files[RESOURCES_DIR.path_join(world_name).path_join(SECTIONS_DIR).path_join(file)] = \
                 dir.path_join(SECTIONS_DIR).path_join(file)
+    # the biomes: their files, and the models of each biome in its folder
+    var biomes: String = dir.path_join(BIOMES_DIR)
+    for file: String in DirAccess.get_files_at(biomes) if DirAccess.dir_exists_absolute(biomes) else PackedStringArray():
+        files[RESOURCES_DIR.path_join(world_name).path_join(BIOMES_DIR).path_join(file)] = biomes.path_join(file)
+    for biome: String in DirAccess.get_directories_at(biomes) if DirAccess.dir_exists_absolute(biomes) else PackedStringArray():
+        for file: String in DirAccess.get_files_at(biomes.path_join(biome)):
+            files[RESOURCES_DIR.path_join(world_name).path_join(BIOMES_DIR).path_join(biome).path_join(file)] = \
+                    biomes.path_join(biome).path_join(file)
     var pck_path: String = worlds_dir.path_join(world_name).path_join(WORLD_PACK)
     return pck_path if write_pack(pck_path, files) else ""
 
@@ -144,8 +158,9 @@ static func pack_far_terrain(dir: String, world_name: String, worlds_dir: String
 static func pack_block(dir: String, world_name: String, block: String, worlds_dir: String,
         far_sectors: PackedStringArray) -> bool:
     var sectors: String = BLOCKS_DIR.path_join(block).path_join(SECTORS_DIR)
+    var listing: PackedStringArray = DirAccess.get_files_at(dir.path_join(sectors))
     var ids: PackedStringArray = []
-    for file: String in DirAccess.get_files_at(dir.path_join(sectors)):
+    for file: String in listing:
         if file.ends_with(SECTOR_FILES[0]) and not file.trim_suffix(SECTOR_FILES[0]) in far_sectors:
             ids.append(file.trim_suffix(SECTOR_FILES[0]))
     ids.sort()
@@ -159,6 +174,10 @@ static func pack_block(dir: String, world_name: String, block: String, worlds_di
             var file: String = sectors.path_join(id + suffix)
             if FileAccess.file_exists(dir.path_join(file)):
                 files[RESOURCES_DIR.path_join(world_name).path_join(file)] = dir.path_join(file)
+        for file: String in listing:
+            if file.begins_with(id + SECTOR_BIOME_INFIX) and file.ends_with(SECTOR_BIOME_EXTENSION):
+                files[RESOURCES_DIR.path_join(world_name).path_join(sectors).path_join(file)] = \
+                        dir.path_join(sectors).path_join(file)
     return write_pack(pck_path, files)
 
 
