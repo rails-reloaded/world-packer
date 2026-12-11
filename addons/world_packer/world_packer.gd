@@ -32,6 +32,9 @@ const SECTIONS_DIR: String = "sections"
 ## The biomes' models baked for the export and the definitions beside them (biomes/definitions.xml, biomes/<biome>/<entry>.<kind>.res),
 ## packed whole with the world's files
 const BIOMES_DIR: String = "biomes"
+## The scenery's own biome meshes (a glb or gltf copied in by the scenery importer: scenery://assets/biomes/<file>), packed
+## whole beside biomes/
+const BIOME_MESHES_DIR: String = "assets/biomes"
 ## A sector's biome mask, <id>.biome.<biome>.res, packed with the sector's own files
 const SECTOR_BIOME_INFIX: String = ".biome."
 const SECTOR_BIOME_EXTENSION: String = ".res"
@@ -124,6 +127,9 @@ static func pack_world(dir: String, world_name: String, worlds_dir: String) -> S
         for file: String in DirAccess.get_files_at(biomes.path_join(biome)):
             files[RESOURCES_DIR.path_join(world_name).path_join(BIOMES_DIR).path_join(biome).path_join(file)] = \
                     biomes.path_join(biome).path_join(file)
+    var meshes: String = dir.path_join(BIOME_MESHES_DIR)
+    for file: String in DirAccess.get_files_at(meshes) if DirAccess.dir_exists_absolute(meshes) else PackedStringArray():
+        files[RESOURCES_DIR.path_join(world_name).path_join(BIOME_MESHES_DIR).path_join(file)] = meshes.path_join(file)
     var pck_path: String = worlds_dir.path_join(world_name).path_join(WORLD_PACK)
     return pck_path if write_pack(pck_path, files) else ""
 
